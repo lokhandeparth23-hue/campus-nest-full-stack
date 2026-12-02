@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: campus-nest
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: CAMPUS_NEST_ADMIN_PASSCODE
+        value: CN2026
+      - key: CAMPUS_NEST_SECRET
+        generateValue: true

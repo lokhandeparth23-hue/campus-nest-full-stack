@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Nest — Student Hostels, PGs &amp; Flats</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-paper: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3EFE8;
+      --ink-primary: #1C1A17;
+      --ink-secondary: #5D574F;
+      --ink-muted: #8A8277;
+      --border-hairline: #E6E0D6;
+      --accent-forest: #1E4A3B;
+      --accent-forest-hover: #15372B;
+      --accent-forest-soft: #EBF2EF;
+      --accent-clay: #B55635;
+      --accent-clay-soft: #F9EFEA;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .font-editorial {
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+      letter-spacing: -0.015em;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-forest);
+      color: #FFFFFF;
+      transition: background-color 150ms ease;
+    }
+    .btn-primary:hover { background-color: var(--accent-forest-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      background-color: #FFFFFF;
+      color: var(--ink-primary);
+      border: 1px solid var(--border-hairline);
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .btn-secondary:hover { background-color: var(--bg-subtle); border-color: #D6CEC2; }
+
+    .input-field {
+      width: 100%;
+      background-color: #FFFFFF;
+      border: 1px solid #DDD6CB;
+      border-radius: 8px;
+      padding: 0.625rem 0.875rem;
+      font-size: 0.925rem;
+      color: var(--ink-primary);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent-forest);
+      box-shadow: 0 0 0 3px rgba(30, 74, 59, 0.1);
+    }
+    .input-field::placeholder { color: #9E968B; }
+
+    .pill-toggle {
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      transition: all 140ms ease;
+    }
+    .pill-toggle.active {
+      background-color: var(--accent-forest-soft);
+      border-color: var(--accent-forest);
+      color: var(--accent-forest);
+      font-weight: 500;
+    }
+
+    .modal-backdrop {
+      background-color: rgba(28, 26, 23, 0.45);
+      backdrop-filter: blur(2px);
+    }
+
+    .fade-in { animation: fadeIn 180ms ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ENTRY ROLE SELECTOR + LOGIN / SIGNUP -->
+  <main id="auth-view" class="flex-1 flex flex-col">
+    <header class="w-full border-b border-[#E6E0D6] bg-[#FAF8F5]">
+      <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-[#1E4A3B] text-white flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9.75V20a1 1 0 001 1h11.5a1 1 0 001-1V9.75" />
+            </svg>
+          </div>
+          <span class="font-editorial text-xl font-medium tracking-tight text-[#1C1A17]">Campus Nest</span>
+        </div>
+        <div class="text-xs sm:text-sm text-[#5D574F]">Pune Student Housing &amp; Flats</div>
+      </div>
+    </header>
+
+    <section class="flex-1 max-w-6xl w-full mx-auto px-5 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div class="lg:col-span-6 space-y-6">
+        <div class="space-y-3">
+          <p class="text-xs uppercase tracking-[0.14em] text-[#1E4A3B] font-semibold">Verified Local Stays</p>
+          <h1 class="font-editorial text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.15] text-[#1C1A17]">
+            Quiet, verified hostels and flats near campus.
+          </h1>
+          <p class="text-[0.975rem] text-[#5D574F] max-w-lg leading-relaxed">
+            Browse available PG beds and rooms with honest rent breakdowns. Hostel names and exact street addresses remain private on the server until your visit or booking is confirmed.
+          </p>
+        </div>
+
+        <div class="rounded-xl overflow-hidden border border-[#E6E0D6] bg-white shadow-sm">
+          <img src="/static/seed_images/hostel-twin.jpg" alt="Sunlit twin-sharing student room" class="w-full h-56 sm:h-64 object-cover" />
+          <div class="px-4 py-3 flex items-center justify-between text-xs text-[#5D574F] bg-white border-t border-[#E6E0D6]">
+            <span>Verified Twin-Sharing Room · Locality near FC Road</span>
+            <span class="text-[#1E4A3B] font-medium">Address masked until booking</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+          <div class="border-l-2 border-[#1E4A3B] pl-3">
+            <div class="text-sm font-semibold text-[#1C1A17]">Private Addresses</div>
+            <p class="text-xs text-[#5D574F] mt-0.5">Stripped on the server before reaching student browsers.</p>
+          </div>
+          <div class="border-l-2 border-[#D6CEC2] pl-3">
+            <div class="text-sm font-semibold text-[#1C1A17]">Live Bed Counts</div>
+            <p class="text-xs text-[#5D574F] mt-0.5">Owners update vacant rooms, beds, and photos in real time.</p>
+          </div>
+          <div class="border-l-2 border-[#D6CEC2] pl-3">
+            <div class="text-sm font-semibold text-[#1C1A17]">Open Flat Listings</div>
+            <p class="text-xs text-[#5D574F] mt-0.5">Anyone can list a flat for rent or sale at a flat ₹999 fee.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6">
+        <div class="surface-card p-6 sm:p-8 shadow-sm max-w-lg mx-auto lg:ml-auto lg:mr-0">
+          <div class="mb-6">
+            <label class="block text-xs uppercase tracking-[0.12em] text-[#8A8277] font-semibold mb-2.5">
+              Choose your role to continue
+            </label>
+            <div class="grid grid-cols-2 gap-2.5 p-1 rounded-xl bg-[#F3EFE8] border border-[#E6E0D6]">
+              <button type="button" id="role-tab-student" class="py-2.5 px-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 bg-white text-[#1C1A17] shadow-sm">
+                <span>Student</span>
+              </button>
+              <button type="button" id="role-tab-owner" class="py-2.5 px-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 text-[#5D574F]">
+                <span>Hostel / PG Owner</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mb-5">
+            <h2 id="auth-heading" class="font-editorial text-2xl text-[#1C1A17]">Student sign in</h2>
+            <p id="auth-subheading" class="text-sm text-[#5D574F] mt-1">
+              Access verified hostels, live room availability, and flats for rent or sale.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-5 border-b border-[#E6E0D6] mb-5 text-sm">
+            <button type="button" id="mode-signin-btn" class="pb-2.5 font-medium text-[#1E4A3B] border-b-2 border-[#1E4A3B]">Sign in</button>
+            <button type="button" id="mode-signup-btn" class="pb-2.5 font-medium text-[#8A8277] border-b-2 border-transparent hover:text-[#1C1A17]">Create account</button>
+          </div>
+
+          <form id="auth-form" class="space-y-4" novalidate>
+            <div id="signup-extra-fields" class="hidden space-y-4">
+              <div>
+                <label for="auth-name" class="block text-xs font-medium text-[#5D574F] mb-1.5">Full name</label>
+                <input id="auth-name" type="text" class="input-field" placeholder="e.g. Aarav Kulkarni" />
+              </div>
+              <div id="student-college-wrap">
+                <label for="auth-college" class="block text-xs font-medium text-[#5D574F] mb-1.5">College / University</label>
+                <input id="auth-college" type="text" class="input-field" placeholder="e.g. Fergusson College, Pune" />
+              </div>
+              <div id="owner-city-wrap" class="hidden">
+                <label for="auth-city" class="block text-xs font-medium text-[#5D574F] mb-1.5">Primary property locality</label>
+                <input id="auth-city" type="text" class="input-field" placeholder="e.g. Kothrud / Shivajinagar, Pune" />
+              </div>
+            </div>
+
+            <div>
+              <label for="auth-identifier" id="auth-identifier-label" class="block text-xs font-medium text-[#5D574F] mb-1.5">
+                College email or mobile number
+              </label>
+              <input id="auth-identifier" type="text" class="input-field" placeholder="ananya.sharma@fergusson.edu" required />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="auth-password" class="block text-xs font-medium text-[#5D574F]">Password</label>
+              </div>
+              <div class="relative">
+                <input id="auth-password" type="password" class="input-field pr-16" placeholder="Enter your password" required />
+                <button type="button" id="toggle-password-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#5D574F] hover:text-[#1C1A17]">Show</button>
+              </div>
+            </div>
+
+            <div id="owner-fee-note" class="hidden rounded-lg bg-[#F3EFE8] border border-[#E6E0D6] px-3.5 py-2.5 text-xs text-[#5D574F]">
+              <strong class="text-[#1C1A17]">Registration fee:</strong> ₹3,999 per hostel or PG property. Upload room &amp; bed photos and update availability anytime.
+            </div>
+
+            <p id="auth-error" class="hidden text-xs text-[#B55635] bg-[#F9EFEA] border border-[#E8CFC5] rounded-lg px-3 py-2"></p>
+
+            <button type="submit" id="auth-submit-btn" class="w-full btn-primary py-2.5 px-4 rounded-lg text-sm font-medium">
+              Sign in as Student
+            </button>
+          </form>
+
+          <div class="mt-5 pt-4 border-t border-[#E6E0D6] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#5D574F]">
+            <span>Testing with demo account?</span>
+            <button type="button" id="demo-fill-btn" class="text-[#1E4A3B] font-medium hover:underline text-left sm:text-right">
+              Fill demo student credentials
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="w-full border-t border-[#E6E0D6] bg-[#FAF8F5] py-4 px-5">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8A8277]">
+        <span>© 2026 Campus Nest. Verified student residences &amp; flats.</span>
+        <div class="flex items-center gap-4">
+          <span>Hostel registration: ₹3,999</span>
+          <span>·</span>
+          <span>Flat listing: ₹999</span>
+          <span>·</span>
+          <button type="button" id="open-admin-gate-entry" class="inline-flex items-center gap-1 text-[#8A8277] hover:text-[#1C1A17]">Internal</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- AUTHENTICATED APP SHELL -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E6E0D6]">
+      <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-[#1E4A3B] text-white flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9.75V20a1 1 0 001 1h11.5a1 1 0 001-1V9.75" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-editorial text-lg font-medium text-[#1C1A17] leading-none block">Campus Nest</span>
+              <span id="header-role-pill" class="text-[11px] text-[#5D574F] leading-none">Student Portal</span>
+            </div>
+          </div>
+          <nav id="main-nav" class="hidden md:flex items-center gap-1"></nav>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" id="open-post-flat-btn" class="btn-secondary px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium inline-flex items-center gap-1.5">
+            <span>+ Post Flat</span>
+            <span class="text-[#1E4A3B] font-semibold tabular-nums">₹999</span>
+          </button>
+          <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-[#E6E0D6]">
+            <div class="text-right leading-tight">
+              <div id="header-user-name" class="text-xs font-medium text-[#1C1A17]"></div>
+              <div id="header-user-sub" class="text-[11px] text-[#8A8277]"></div>
+            </div>
+          </div>
+          <button type="button" id="signout-btn" class="text-xs text-[#5D574F] hover:text-[#1C1A17] px-2.5 py-1.5 rounded-lg border border-transparent hover:border-[#E6E0D6]">Sign out</button>
+        </div>
+      </div>
+      <div id="mobile-nav" class="md:hidden px-5 pb-2.5 flex items-center gap-2 overflow-x-auto"></div>
+    </header>
+
+    <div id="app-content" class="flex-1 max-w-6xl w-full mx-auto px-5 py-7"></div>
+
+    <footer class="w-full border-t border-[#E6E0D6] bg-[#FAF8F5] py-4 px-5 mt-8">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8A8277]">
+        <span>Campus Nest · Exact hostel names &amp; street addresses are withheld on the server until booking confirmation.</span>
+        <button type="button" id="open-admin-gate-app" class="text-[#8A8277] hover:text-[#1C1A17]">Internal</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PRIVATE SUPER-ADMIN CONSOLE -->
+  <div id="admin-shell" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-[#1C1A17] text-[#FAF8F5] border-b border-[#332F2A]">
+      <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+        <div>
+          <div class="font-editorial text-lg leading-none">Campus Nest · Private Owner Console</div>
+          <div class="text-[11px] text-[#B5AEA4] mt-0.5">Restricted administrative &amp; financial overview</div>
+        </div>
+        <button type="button" id="exit-admin-btn" class="text-xs px-3 py-1.5 rounded-lg border border-[#49433C] text-[#FAF8F5] hover:bg-[#2B2823]">
+          Lock &amp; Exit
+        </button>
+      </div>
+    </header>
+    <div id="admin-content" class="flex-1 max-w-6xl w-full mx-auto px-5 py-7"></div>
+  </div>
+
+  <!-- MODAL ROOT -->
+  <div id="modal-root" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-card" class="surface-card w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 shadow-lg fade-in"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ALL_FACILITIES = [
+        'High-Speed Wi-Fi', '3-Time Meals', 'AC Rooms', 'Laundry',
+        '24x7 CCTV', 'Power Backup', 'Housekeeping', 'Study Desk', 'Two-Wheeler Parking'
+      ];
+
+      const state = {
+        authRole: 'student',
+        authMode: 'signin',
+        token: null,
+        adminToken: null,
+        currentUser: null,
+        activeTab: 'hostels',
+        adminFilter: 'all',
+        hostelFilters: { search: '', gender: 'All', sharing: 'All', maxRent: 'All' },
+        flatFilters: { search: '', listingType: 'All', bhk: 'All' },
+        hostels: [],
+        ownerHostels: [],
+        flats: [],
+        adminData: null,
+        pendingHostelPhotos: []
+      };
+
+      async function api(path, options) {
+        const opts = Object.assign({ method: 'GET', headers: {} }, options || {});
+        const tok = opts.useAdminToken ? state.adminToken : state.token;
+        if (tok) opts.headers['Authorization'] = 'Bearer ' + tok;
+        if (opts.body && typeof opts.body === 'object') {
+          opts.headers['Content-Type'] = 'application/json';
+          opts.body = JSON.stringify(opts.body);
+        }
+        const res = await fetch(path, opts);
+        if (!res.ok) {
+          let msg = 'Request failed';
+          try {
+            const err = await res.json();
+            msg = err.detail || msg;
+          } catch (_) {}
+          throw new Error(msg);
+        }
+        return res.json();
+      }
+
+      function formatINR(num) { return '₹' + Number(num || 0).toLocaleString('en-IN'); }
+      function formatSalePrice(num) {
+        if (num >= 10000000) return '₹' + (num / 10000000).toFixed(2).replace(/\.00$/, '') + ' Cr';
+        if (num >= 100000) return '₹' + (num / 100000).toFixed(1).replace(/\.0$/, '') + ' Lakh';
+        return formatINR(num);
+      }
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, type) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'pointer-events-auto px-4 py-3 rounded-lg shadow-md border text-sm fade-in ' +
+          (type === 'warn' ? 'bg-[#F9EFEA] border-[#E8CFC5] text-[#8E3F24]' : 'bg-[#1C1A17] border-[#332F2A] text-[#FAF8F5]');
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(function () {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 200ms ease';
+          setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 220);
+        }, 3200);
+      }
+
+      function openModal(html) {
+        document.getElementById('modal-card').innerHTML = html;
+        document.getElementById('modal-root').classList.remove('hidden');
+      }
+      function closeModal() { document.getElementById('modal-root').classList.add('hidden'); }
+      document.getElementById('modal-root').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+
+      function readUploadedImages(fileList, category, onDone) {
+        const files = Array.prototype.slice.call(fileList || []).filter(function (f) { return f && f.type && f.type.indexOf('image/') === 0; });
+        if (!files.length) { showToast('Please select valid image files.', 'warn'); return; }
+        const out = [];
+        let left = files.length;
+        files.forEach(function (file) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            if (ev.target && ev.target.result) out.push({ dataUri: ev.target.result, label: category });
+            if (--left === 0) onDone(out);
+          };
+          reader.onerror = function () { if (--left === 0) onDone(out); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // ---------------------------------------------------------
+      // AUTH UI
+      // ---------------------------------------------------------
+      function syncAuthUI() {
+        const isStudent = state.authRole === 'student';
+        const isSignup = state.authMode === 'signup';
+        document.getElementById('role-tab-student').className = 'py-2.5 px-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ' + (isStudent ? 'bg-white text-[#1C1A17] shadow-sm' : 'text-[#5D574F]');
+        document.getElementById('role-tab-owner').className = 'py-2.5 px-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ' + (!isStudent ? 'bg-white text-[#1C1A17] shadow-sm' : 'text-[#5D574F]');
+        document.getElementById('mode-signin-btn').className = 'pb-2.5 font-medium border-b-2 ' + (!isSignup ? 'text-[#1E4A3B] border-[#1E4A3B]' : 'text-[#8A8277] border-transparent');
+        document.getElementById('mode-signup-btn').className = 'pb-2.5 font-medium border-b-2 ' + (isSignup ? 'text-[#1E4A3B] border-[#1E4A3B]' : 'text-[#8A8277] border-transparent');
+        document.getElementById('auth-heading').textContent = isStudent ? (isSignup ? 'Create student account' : 'Student sign in') : (isSignup ? 'Register as hostel / PG owner' : 'Hostel / PG owner sign in');
+        document.getElementById('auth-subheading').textContent = isStudent
+          ? 'Browse verified hostels without broker calls, or explore flats for rent and sale.'
+          : 'List your hostel or PG, upload room & bed photos, and manage live availability.';
+        document.getElementById('auth-identifier-label').textContent = isStudent ? 'College email or mobile number' : 'Registered owner email or mobile number';
+        document.getElementById('auth-identifier').placeholder = isStudent ? 'ananya.sharma@fergusson.edu' : 'rajesh.deshmukh@hostelowner.in';
+        document.getElementById('signup-extra-fields').classList.toggle('hidden', !isSignup);
+        document.getElementById('student-college-wrap').classList.toggle('hidden', !isStudent);
+        document.getElementById('owner-city-wrap').classList.toggle('hidden', isStudent);
+        document.getElementById('owner-fee-note').classList.toggle('hidden', isStudent);
+        document.getElementById('auth-submit-btn').textContent = isStudent ? (isSignup ? 'Create student account' : 'Sign in as Student') : (isSignup ? 'Create owner account' : 'Sign in as Hostel Owner');
+        document.getElementById('demo-fill-btn').textContent = isStudent ? 'Fill demo student credentials' : 'Fill demo owner credentials';
+        document.getElementById('auth-error').classList.add('hidden');
+      }
+
+      document.getElementById('role-tab-student').addEventListener('click', function () { state.authRole = 'student'; syncAuthUI(); });
+      document.getElementById('role-tab-owner').addEventListener('click', function () { state.authRole = 'owner'; syncAuthUI(); });
+      document.getElementById('mode-signin-btn').addEventListener('click', function () { state.authMode = 'signin'; syncAuthUI(); });
+      document.getElementById('mode-signup-btn').addEventListener('click', function () { state.authMode = 'signup'; syncAuthUI(); });
+
+      document.getElementById('toggle-password-btn').addEventListener('click', function () {
+        const input = document.getElementById('auth-password');
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        this.textContent = show ? 'Hide' : 'Show';
+      });
+
+      document.getElementById('demo-fill-btn').addEventListener('click', function () {
+        state.authMode = 'signin';
+        syncAuthUI();
+        if (state.authRole === 'student') {
+          document.getElementById('auth-identifier').value = 'ananya.sharma@fergusson.edu';
+          document.getElementById('auth-password').value = 'campus2026';
+        } else {
+          document.getElementById('auth-identifier').value = 'rajesh.deshmukh@hostelowner.in';
+          document.getElementById('auth-password').value = 'owner2026';
+        }
+        showToast('Demo credentials filled. Click Sign in.');
+      });
+
+      document.getElementById('auth-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const errEl = document.getElementById('auth-error');
+        errEl.classList.add('hidden');
+        const identifier = document.getElementById('auth-identifier').value.trim();
+        const password = document.getElementById('auth-password').value;
+
+        try {
+          let res;
+          if (state.authMode === 'signup') {
+            const name = document.getElementById('auth-name').value.trim();
+            const meta = state.authRole === 'student'
+              ? document.getElementById('auth-college').value.trim()
+              : document.getElementById('auth-city').value.trim();
+            res = await api('/api/auth/signup', {
+              method: 'POST',
+              body: { role: state.authRole, name, identifier, password, meta }
+            });
+          } else {
+            res = await api('/api/auth/login', {
+              method: 'POST',
+              body: { role: state.authRole, identifier, password }
+            });
+          }
+          state.token = res.token;
+          state.currentUser = res.user;
+          try { localStorage.setItem('cn_token', res.token); } catch (_) {}
+          state.activeTab = res.user.role === 'student' ? 'hostels' : 'properties';
+          enterAppShell();
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      function enterAppShell() {
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('admin-shell').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        document.getElementById('header-role-pill').textContent = state.currentUser.role === 'student' ? 'Student Portal' : 'Hostel / PG Owner Portal';
+        document.getElementById('header-user-name').textContent = state.currentUser.name;
+        document.getElementById('header-user-sub').textContent = state.currentUser.meta || state.currentUser.identifier;
+        renderNavigation();
+        loadAndRenderActiveTab();
+      }
+
+      document.getElementById('signout-btn').addEventListener('click', function () {
+        state.token = null;
+        state.currentUser = null;
+        try { localStorage.removeItem('cn_token'); } catch (_) {}
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('auth-view').classList.remove('hidden');
+        document.getElementById('auth-password').value = '';
+        showToast('Signed out.');
+      });
+
+      function renderNavigation() {
+        const tabs = state.currentUser.role === 'student'
+          ? [{ id: 'hostels', label: 'Hostels & PGs' }, { id: 'flats', label: 'Flats (Rent & Sale)' }]
+          : [{ id: 'properties', label: 'My Properties' }, { id: 'register', label: 'Register Hostel (₹3,999)' }, { id: 'flats', label: 'Flats (Rent & Sale)' }];
+        const html = tabs.map(function (t) {
+          return `<button type="button" data-nav-tab="${t.id}" class="nav-tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-sm transition-colors ${state.activeTab === t.id ? 'bg-[#EBF2EF] text-[#1E4A3B] font-medium' : 'text-[#5D574F] hover:text-[#1C1A17] hover:bg-[#F3EFE8]'}">${t.label}</button>`;
+        }).join('');
+        document.getElementById('main-nav').innerHTML = html;
+        document.getElementById('mobile-nav').innerHTML = html;
+        document.querySelectorAll('.nav-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeTab = this.getAttribute('data-nav-tab');
+            renderNavigation();
+            loadAndRenderActiveTab();
+          });
+        });
+      }
+
+      async function loadAndRenderActiveTab() {
+        const container = document.getElementById('app-content');
+        try {
+          if (state.activeTab === 'hostels') {
+            const q = new URLSearchParams();
+            if (state.hostelFilters.search) q.set('search', state.hostelFilters.search);
+            if (state.hostelFilters.gender !== 'All') q.set('gender', state.hostelFilters.gender);
+            if (state.hostelFilters.sharing !== 'All') q.set('sharing', state.hostelFilters.sharing);
+            if (state.hostelFilters.maxRent !== 'All') q.set('maxRent', state.hostelFilters.maxRent);
+            const data = await api('/api/hostels?' + q.toString());
+            state.hostels = data.hostels;
+            renderStudentHostels(container);
+          } else if (state.activeTab === 'flats') {
+            const q = new URLSearchParams();
+            if (state.flatFilters.search) q.set('search', state.flatFilters.search);
+            if (state.flatFilters.listingType !== 'All') q.set('listingType', state.flatFilters.listingType);
+            if (state.flatFilters.bhk !== 'All') q.set('bhk', state.flatFilters.bhk);
+            const data = await api('/api/flats?' + q.toString());
+            state.flats = data.flats;
+            renderFlatsMarketplace(container);
+          } else if (state.activeTab === 'properties') {
+            const data = await api('/api/owner/hostels');
+            state.ownerHostels = data.hostels;
+            renderOwnerProperties(container);
+          } else if (state.activeTab === 'register') {
+            renderOwnerRegisterHostel(container);
+          }
+        } catch (err) {
+          showToast(err.message, 'warn');
+        }
+      }
+
+      // ---------------------------------------------------------
+      // STUDENT HOSTELS VIEW (STRICTLY MASKED BY BACKEND)
+      // ---------------------------------------------------------
+      function renderStudentHostels(container) {
+        const f = state.hostelFilters;
+        const list = state.hostels;
+        container.innerHTML = `
+          <div class="fade-in space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <h1 class="font-editorial text-2xl sm:text-3xl text-[#1C1A17]">Available Hostels &amp; PGs</h1>
+                <p class="text-sm text-[#5D574F] mt-1">Showing ${list.length} verified residences. Hostel names and exact addresses are withheld on the server until booking.</p>
+              </div>
+              <span class="px-3 py-1.5 rounded-full bg-[#EBF2EF] text-[#1E4A3B] text-xs font-medium self-start">Identity &amp; address protected</span>
+            </div>
+
+            <div class="surface-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="hf-search" type="text" class="input-field" placeholder="Search locality or college..." value="${escapeHtml(f.search)}" />
+              <select id="hf-gender" class="input-field">
+                <option value="All" ${f.gender === 'All' ? 'selected' : ''}>All Genders</option>
+                <option value="Boys" ${f.gender === 'Boys' ? 'selected' : ''}>Boys Only</option>
+                <option value="Girls" ${f.gender === 'Girls' ? 'selected' : ''}>Girls Only</option>
+                <option value="Co-ed" ${f.gender === 'Co-ed' ? 'selected' : ''}>Co-ed</option>
+              </select>
+              <select id="hf-sharing" class="input-field">
+                <option value="All" ${f.sharing === 'All' ? 'selected' : ''}>Any Sharing</option>
+                <option value="Single" ${f.sharing === 'Single' ? 'selected' : ''}>Single</option>
+                <option value="Double" ${f.sharing === 'Double' ? 'selected' : ''}>Double</option>
+                <option value="Triple" ${f.sharing === 'Triple' ? 'selected' : ''}>Triple</option>
+              </select>
+              <select id="hf-rent" class="input-field">
+                <option value="All" ${f.maxRent === 'All' ? 'selected' : ''}>Any Monthly Budget</option>
+                <option value="8500" ${f.maxRent === '8500' ? 'selected' : ''}>Up to ₹8,500 / mo</option>
+                <option value="10000" ${f.maxRent === '10000' ? 'selected' : ''}>Up to ₹10,000 / mo</option>
+                <option value="12000" ${f.maxRent === '12000' ? 'selected' : ''}>Up to ₹12,000 / mo</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${list.map(function (h) {
+                const cover = (h.photos && h.photos[0]) ? h.photos[0].url : '/static/seed_images/hostel-twin.jpg';
+                const pCount = (h.photos && h.photos.length) || 1;
+                return `
+                  <article class="surface-card overflow-hidden flex flex-col">
+                    <div class="relative h-52 bg-[#F3EFE8]">
+                      <img src="${cover}" alt="${escapeHtml(h.publicTitle)}" class="w-full h-full object-cover" />
+                      <div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-[#1C1A17]/75 text-white text-[11px] tabular-nums">${pCount} ${pCount === 1 ? 'photo' : 'photos'}</div>
+                      <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                        <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-white/95 text-[#1C1A17] border border-[#E6E0D6]">${escapeHtml(h.gender)}</span>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#1E4A3B] text-white tabular-nums">${h.availableBeds} beds · ${h.availableRooms} rooms</span>
+                      </div>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                      <div class="space-y-2.5">
+                        <div class="flex items-start justify-between gap-3">
+                          <div>
+                            <h2 class="font-editorial text-xl text-[#1C1A17]">${escapeHtml(h.publicTitle)}</h2>
+                            <p class="text-xs text-[#5D574F] mt-0.5">${escapeHtml(h.locality)} · ${escapeHtml(h.nearCampus)}</p>
+                          </div>
+                          <div class="text-right shrink-0">
+                            <div class="text-lg font-semibold text-[#1C1A17] tabular-nums">${formatINR(h.monthlyRent)}</div>
+                            <div class="text-[11px] text-[#8A8277]">per month</div>
+                          </div>
+                        </div>
+                        <div class="text-xs text-[#5D574F] flex flex-wrap gap-x-4 gap-y-1 pt-1 border-t border-[#F0EBE3]">
+                          <span>Sharing: <strong class="text-[#1C1A17] font-medium">${h.sharingTypes.join(', ')}</strong></span>
+                          <span>Deposit: <strong class="text-[#1C1A17] font-medium tabular-nums">${formatINR(h.deposit)}</strong></span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                          ${h.facilities.slice(0, 5).map(function (fac) { return `<span class="px-2 py-0.5 rounded bg-[#F3EFE8] text-[#5D574F] text-[11px]">${escapeHtml(fac)}</span>`; }).join('')}
+                        </div>
+                      </div>
+                      <div class="pt-3 border-t border-[#E6E0D6] flex items-center justify-between">
+                        <span class="text-[11px] text-[#8A8277]">Exact address hidden until booking</span>
+                        <button type="button" data-inspect-hostel="${h.id}" class="btn-primary px-4 py-2 rounded-lg text-xs sm:text-sm font-medium">View &amp; Request</button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('hf-search').addEventListener('change', function () { state.hostelFilters.search = this.value; loadAndRenderActiveTab(); });
+        document.getElementById('hf-gender').addEventListener('change', function () { state.hostelFilters.gender = this.value; loadAndRenderActiveTab(); });
+        document.getElementById('hf-sharing').addEventListener('change', function () { state.hostelFilters.sharing = this.value; loadAndRenderActiveTab(); });
+        document.getElementById('hf-rent').addEventListener('change', function () { state.hostelFilters.maxRent = this.value; loadAndRenderActiveTab(); });
+        container.querySelectorAll('[data-inspect-hostel]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const h = state.hostels.find(function (x) { return x.id === btn.getAttribute('data-inspect-hostel'); });
+            if (h) openHostelDetailModal(h);
+          });
+        });
+      }
+
+      function openHostelDetailModal(hostel) {
+        const photos = hostel.photos && hostel.photos.length ? hostel.photos : [{ url: '/static/seed_images/hostel-twin.jpg', label: 'Room & Beds' }];
+        openModal(`
+          <div class="space-y-5">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-[#1E4A3B] font-semibold">${escapeHtml(hostel.gender)} Residence</span>
+                <h3 class="font-editorial text-2xl text-[#1C1A17] mt-0.5">${escapeHtml(hostel.publicTitle)}</h3>
+                <p class="text-sm text-[#5D574F]">${escapeHtml(hostel.locality)} · ${escapeHtml(hostel.nearCampus)}</p>
+              </div>
+              <button type="button" id="close-hostel-modal" class="text-[#8A8277] hover:text-[#1C1A17] text-2xl leading-none">&times;</button>
+            </div>
+            <div class="space-y-2">
+              <div class="relative rounded-xl overflow-hidden border border-[#E6E0D6] bg-[#F3EFE8] h-52 sm:h-60">
+                <img id="modal-main-photo" src="${photos[0].url}" alt="${escapeHtml(hostel.publicTitle)}" class="w-full h-full object-cover" />
+                <span id="modal-main-photo-label" class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded bg-[#1C1A17]/80 text-white text-[11px]">${escapeHtml(photos[0].label)}</span>
+              </div>
+              ${photos.length > 1 ? `<div class="flex items-center gap-2 overflow-x-auto pb-1">${photos.map(function (p, i) {
+                return `<button type="button" data-modal-thumb="${i}" class="shrink-0 w-16 h-12 rounded-lg overflow-hidden border-2 ${i === 0 ? 'border-[#1E4A3B]' : 'border-transparent'}"><img src="${p.url}" class="w-full h-full object-cover" /></button>`;
+              }).join('')}</div>` : ''}
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="p-3 rounded-lg border border-[#E6E0D6] bg-[#FAF8F5]"><div class="text-xs text-[#8A8277]">Monthly Rent</div><div class="text-base font-semibold tabular-nums mt-0.5">${formatINR(hostel.monthlyRent)}</div></div>
+              <div class="p-3 rounded-lg border border-[#E6E0D6] bg-[#FAF8F5]"><div class="text-xs text-[#8A8277]">Deposit</div><div class="text-base font-semibold tabular-nums mt-0.5">${formatINR(hostel.deposit)}</div></div>
+              <div class="p-3 rounded-lg border border-[#E6E0D6] bg-[#FAF8F5]"><div class="text-xs text-[#8A8277]">Open Inventory</div><div class="text-base font-semibold text-[#1E4A3B] tabular-nums mt-0.5">${hostel.availableBeds} beds / ${hostel.availableRooms} rms</div></div>
+            </div>
+            <form id="booking-request-form" class="pt-4 border-t border-[#E6E0D6] space-y-3">
+              <h4 class="font-medium text-sm text-[#1C1A17]">Request Booking or Guided Visit</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <select id="br-sharing" class="input-field">${hostel.sharingTypes.map(function (s) { return `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`; }).join('')}</select>
+                <input id="br-date" type="date" required class="input-field" value="2026-12-15" />
+              </div>
+              <input id="br-phone" type="tel" required class="input-field" placeholder="Your mobile number (+91 98XXXXXXXX)" />
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" id="cancel-hostel-modal" class="btn-secondary px-4 py-2 rounded-lg text-sm">Close</button>
+                <button type="submit" class="btn-primary px-5 py-2 rounded-lg text-sm font-medium">Submit Request</button>
+              </div>
+            </form>
+          </div>
+        `);
+        document.getElementById('close-hostel-modal').addEventListener('click', closeModal);
+        document.getElementById('cancel-hostel-modal').addEventListener('click', closeModal);
+        document.querySelectorAll('[data-modal-thumb]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const idx = Number(this.getAttribute('data-modal-thumb'));
+            document.getElementById('modal-main-photo').src = photos[idx].url;
+            document.getElementById('modal-main-photo-label').textContent = photos[idx].label;
+          });
+        });
+        document.getElementById('booking-request-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          try {
+            await api('/api/hostels/' + encodeURIComponent(hostel.id) + '/bookings', {
+              method: 'POST',
+              body: {
+                sharing: document.getElementById('br-sharing').value,
+                moveIn: document.getElementById('br-date').value,
+                phone: document.getElementById('br-phone').value.trim()
+              }
+            });
+            closeModal();
+            showToast('Booking request saved for ' + hostel.publicTitle);
+          } catch (err) { showToast(err.message, 'warn'); }
+        });
+      }
+
+      // ---------------------------------------------------------
+      // FLATS MARKETPLACE (RENT & SALE — ₹999)
+      // ---------------------------------------------------------
+      function renderFlatsMarketplace(container) {
+        const f = state.flatFilters;
+        container.innerHTML = `
+          <div class="fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <h1 class="font-editorial text-2xl sm:text-3xl text-[#1C1A17]">Flats for Rent &amp; Sale</h1>
+                <p class="text-sm text-[#5D574F] mt-1">Open to everyone — list a flat for rent or sale at ₹999.</p>
+              </div>
+              <button type="button" id="inline-post-flat-btn" class="btn-primary px-4 py-2.5 rounded-lg text-sm font-medium self-start">+ List a Flat (₹999)</button>
+            </div>
+
+            <div class="surface-card p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="ff-search" type="text" class="input-field" placeholder="Search locality or flat title..." value="${escapeHtml(f.search)}" />
+              <select id="ff-type" class="input-field">
+                <option value="All" ${f.listingType === 'All' ? 'selected' : ''}>Rent &amp; Sale</option>
+                <option value="Rent" ${f.listingType === 'Rent' ? 'selected' : ''}>For Rent</option>
+                <option value="Sale" ${f.listingType === 'Sale' ? 'selected' : ''}>For Sale</option>
+              </select>
+              <select id="ff-bhk" class="input-field">
+                <option value="All" ${f.bhk === 'All' ? 'selected' : ''}>All BHK Types</option>
+                <option value="1 BHK" ${f.bhk === '1 BHK' ? 'selected' : ''}>1 BHK</option>
+                <option value="2 BHK" ${f.bhk === '2 BHK' ? 'selected' : ''}>2 BHK</option>
+                <option value="3 BHK" ${f.bhk === '3 BHK' ? 'selected' : ''}>3 BHK</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${state.flats.map(function (fl) {
+                const isRent = fl.listingType === 'Rent';
+                return `
+                  <article class="surface-card overflow-hidden flex flex-col">
+                    <div class="relative h-44 bg-[#F3EFE8]">
+                      <img src="${fl.photo}" alt="${escapeHtml(fl.title)}" class="w-full h-full object-cover" />
+                      <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-xs font-medium ${isRent ? 'bg-[#1E4A3B]' : 'bg-[#B55635]'} text-white">For ${fl.listingType}</span>
+                      <span class="absolute top-3 right-3 px-2 py-1 rounded-md text-xs font-medium bg-white/95 text-[#1C1A17] border border-[#E6E0D6]">${escapeHtml(fl.bhk)}</span>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                      <div class="space-y-2">
+                        <h2 class="font-editorial text-lg text-[#1C1A17]">${escapeHtml(fl.title)}</h2>
+                        <p class="text-xs text-[#5D574F]">${escapeHtml(fl.locality)} · ${fl.areaSqFt} sq. ft. · ${escapeHtml(fl.furnishing)}</p>
+                        <div class="pt-1 flex items-baseline justify-between">
+                          <span class="text-lg font-semibold tabular-nums">${isRent ? formatINR(fl.price) + ' <span class="text-xs font-normal text-[#8A8277]">/ mo</span>' : formatSalePrice(fl.price)}</span>
+                          <span class="text-xs text-[#8A8277] tabular-nums">${isRent ? 'Deposit ' + formatINR(fl.deposit) : 'Outright Sale'}</span>
+                        </div>
+                        <p class="text-xs text-[#5D574F]">${escapeHtml(fl.notes)}</p>
+                      </div>
+                      <div class="pt-3 border-t border-[#E6E0D6] flex items-center justify-between text-xs">
+                        <span class="text-[#8A8277]">By ${escapeHtml(fl.postedBy)}</span>
+                        <span class="text-[#1E4A3B] font-medium tabular-nums">${escapeHtml(fl.phone)}</span>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        document.getElementById('inline-post-flat-btn').addEventListener('click', openPostFlatModal);
+        document.getElementById('ff-search').addEventListener('change', function () { state.flatFilters.search = this.value; loadAndRenderActiveTab(); });
+        document.getElementById('ff-type').addEventListener('change', function () { state.flatFilters.listingType = this.value; loadAndRenderActiveTab(); });
+        document.getElementById('ff-bhk').addEventListener('change', function () { state.flatFilters.bhk = this.value; loadAndRenderActiveTab(); });
+      }
+
+      document.getElementById('open-post-flat-btn').addEventListener('click', openPostFlatModal);
+      function openPostFlatModal() {
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="font-editorial text-2xl text-[#1C1A17]">List a Flat for Rent or Sale</h3>
+                <p class="text-xs text-[#5D574F] mt-0.5">One-time listing fee: <strong class="text-[#1C1A17]">₹999</strong></p>
+              </div>
+              <button type="button" id="close-post-flat" class="text-[#8A8277] text-2xl leading-none">&times;</button>
+            </div>
+            <form id="post-flat-form" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <select id="pf-type" class="input-field"><option value="Rent">For Rent</option><option value="Sale">For Sale</option></select>
+                <select id="pf-bhk" class="input-field"><option value="1 BHK">1 BHK</option><option value="2 BHK" selected>2 BHK</option><option value="3 BHK">3 BHK</option></select>
+              </div>
+              <input id="pf-title" type="text" required class="input-field" placeholder="Headline (e.g. Sunlit 2 BHK near Symbiosis)" />
+              <div class="grid grid-cols-3 gap-3">
+                <input id="pf-locality" type="text" required class="input-field" placeholder="Locality" />
+                <input id="pf-area" type="number" required min="200" class="input-field" value="850" />
+                <select id="pf-furnishing" class="input-field"><option>Furnished</option><option selected>Semi-Furnished</option><option>Unfurnished</option></select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <input id="pf-price" type="number" required min="1000" class="input-field" placeholder="Rent / Sale Price (₹)" />
+                <input id="pf-deposit" type="number" min="0" class="input-field" placeholder="Deposit (₹, for rent)" value="40000" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <input id="pf-phone" type="tel" required class="input-field" placeholder="Contact Phone" />
+                <select id="pf-pay-method" class="input-field"><option value="UPI">UPI</option><option value="Card">Card</option><option value="NetBanking">NetBanking</option></select>
+              </div>
+              <textarea id="pf-notes" rows="2" class="input-field" placeholder="Short description..."></textarea>
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" id="cancel-post-flat" class="btn-secondary px-4 py-2 rounded-lg text-sm">Cancel</button>
+                <button type="submit" class="btn-primary px-5 py-2 rounded-lg text-sm font-medium">Pay ₹999 &amp; Publish</button>
+              </div>
+            </form>
+          </div>
+        `);
+        document.getElementById('close-post-flat').addEventListener('click', closeModal);
+        document.getElementById('cancel-post-flat').addEventListener('click', closeModal);
+        document.getElementById('post-flat-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          try {
+            const res = await api('/api/flats', {
+              method: 'POST',
+              body: {
+                listingType: document.getElementById('pf-type').value,
+                bhk: document.getElementById('pf-bhk').value,
+                title: document.getElementById('pf-title').value.trim(),
+                locality: document.getElementById('pf-locality').value.trim(),
+                areaSqFt: Number(document.getElementById('pf-area').value),
+                furnishing: document.getElementById('pf-furnishing').value,
+                price: Number(document.getElementById('pf-price').value),
+                deposit: Number(document.getElementById('pf-deposit').value) || 0,
+                phone: document.getElementById('pf-phone').value.trim(),
+                notes: document.getElementById('pf-notes').value.trim(),
+                payMethod: document.getElementById('pf-pay-method').value
+              }
+            });
+            closeModal();
+            state.activeTab = 'flats';
+            renderNavigation();
+            await loadAndRenderActiveTab();
+            showToast('₹999 recorded (' + res.transactionId + '). Flat ' + res.id + ' is live.');
+          } catch (err) { showToast(err.message, 'warn'); }
+        });
+      }
+
+      // ---------------------------------------------------------
+      // OWNER PROPERTIES & LIVE INVENTORY / PHOTO MANAGER
+      // ---------------------------------------------------------
+      function renderOwnerProperties(container) {
+        const list = state.ownerHostels;
+        const totalBeds = list.reduce(function (a, h) { return a + h.availableBeds; }, 0);
+        const totalRooms = list.reduce(function (a, h) { return a + h.availableRooms; }, 0);
+
+        container.innerHTML = `
+          <div class="fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <h1 class="font-editorial text-2xl sm:text-3xl text-[#1C1A17]">Manage Your Hostels &amp; PGs</h1>
+                <p class="text-sm text-[#5D574F] mt-1">All updates save directly to the database and sync live to the Student Portal.</p>
+              </div>
+              <button type="button" id="go-register-hostel-btn" class="btn-primary px-4 py-2.5 rounded-lg text-sm font-medium self-start">+ Register Hostel (₹3,999)</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="surface-card p-4"><div class="text-xs text-[#8A8277]">Registered Properties</div><div class="text-2xl font-semibold tabular-nums mt-1">${list.length}</div></div>
+              <div class="surface-card p-4"><div class="text-xs text-[#8A8277]">Total Vacant Beds</div><div class="text-2xl font-semibold text-[#1E4A3B] tabular-nums mt-1">${totalBeds}</div></div>
+              <div class="surface-card p-4"><div class="text-xs text-[#8A8277]">Total Open Rooms</div><div class="text-2xl font-semibold tabular-nums mt-1">${totalRooms}</div></div>
+            </div>
+
+            ${list.length === 0 ? `<div class="surface-card p-8 text-center text-sm text-[#5D574F]">You have not registered any hostels yet. Click <strong>Register Hostel (₹3,999)</strong> to add your first property.</div>` : `
+              <div class="space-y-5">
+                ${list.map(function (h) {
+                  return `
+                    <section class="surface-card p-5 sm:p-6 space-y-5">
+                      <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-4 border-b border-[#E6E0D6]">
+                        <div>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="font-editorial text-xl text-[#1C1A17]">${escapeHtml(h.privateName)}</h2>
+                            <span class="px-2 py-0.5 rounded text-[11px] bg-[#F3EFE8] text-[#5D574F] border border-[#E6E0D6]">Private · Hidden from students</span>
+                          </div>
+                          <p class="text-xs text-[#5D574F] mt-1">${escapeHtml(h.exactAddress)}</p>
+                          <p class="text-xs text-[#1E4A3B] mt-0.5">Public student listing: <strong>${escapeHtml(h.publicTitle)}</strong> · ${escapeHtml(h.locality)}</p>
+                        </div>
+                        <button type="button" data-toggle-status="${h.id}" class="px-3 py-1.5 rounded-lg text-xs font-medium border ${h.acceptingBookings ? 'bg-[#EBF2EF] border-[#1E4A3B] text-[#1E4A3B]' : 'bg-[#F9EFEA] border-[#B55635] text-[#B55635]'}">
+                          ${h.acceptingBookings ? 'Accepting Bookings' : 'Marked Full (Hidden)'}
+                        </button>
+                      </div>
+
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E0D6] flex items-center justify-between">
+                          <div><div class="text-xs text-[#8A8277]">Available Beds</div><div class="text-xl font-semibold tabular-nums">${h.availableBeds}</div></div>
+                          <div class="flex gap-1.5">
+                            <button type="button" data-step="${h.id}:beds:-1" class="w-8 h-8 rounded-lg border border-[#D6CEC2] bg-white">−</button>
+                            <button type="button" data-step="${h.id}:beds:1" class="w-8 h-8 rounded-lg border border-[#D6CEC2] bg-white">+</button>
+                          </div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E0D6] flex items-center justify-between">
+                          <div><div class="text-xs text-[#8A8277]">Available Rooms</div><div class="text-xl font-semibold tabular-nums">${h.availableRooms}</div></div>
+                          <div class="flex gap-1.5">
+                            <button type="button" data-step="${h.id}:rooms:-1" class="w-8 h-8 rounded-lg border border-[#D6CEC2] bg-white">−</button>
+                            <button type="button" data-step="${h.id}:rooms:1" class="w-8 h-8 rounded-lg border border-[#D6CEC2] bg-white">+</button>
+                          </div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E0D6] flex items-center justify-between">
+                          <div><div class="text-xs text-[#8A8277]">Monthly Rent</div><div class="text-xl font-semibold tabular-nums">${formatINR(h.monthlyRent)}</div></div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div class="text-xs uppercase tracking-wider text-[#8A8277] font-semibold mb-2">Facilities</div>
+                        <div class="flex flex-wrap gap-2">
+                          ${ALL_FACILITIES.map(function (fac) {
+                            const has = h.facilities.indexOf(fac) !== -1;
+                            return `<button type="button" data-toggle-fac="${h.id}::${escapeHtml(fac)}" class="pill-toggle px-3 py-1.5 rounded-lg text-xs ${has ? 'active' : ''}">${has ? '✓ ' : '+ '}${escapeHtml(fac)}</button>`;
+                          }).join('')}
+                        </div>
+                      </div>
+
+                      <div class="pt-4 border-t border-[#E6E0D6] space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div class="text-xs uppercase tracking-wider text-[#8A8277] font-semibold">Hostel &amp; Bed Photos (${h.photos.length})</div>
+                          <div class="flex flex-wrap gap-2">
+                            <label class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">+ Upload Hostel Photo<input type="file" accept="image/*" multiple class="hidden" data-owner-upload="${h.id}::Hostel Room" /></label>
+                            <label class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">+ Upload Bed Photo<input type="file" accept="image/*" multiple class="hidden" data-owner-upload="${h.id}::Bed Setup" /></label>
+                          </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
+                          ${h.photos.map(function (p) {
+                            return `<div class="relative rounded-lg overflow-hidden border border-[#E6E0D6] aspect-[4/3]">
+                              <img src="${p.url}" alt="${escapeHtml(p.label)}" class="w-full h-full object-cover" />
+                              <span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#1C1A17]/75 text-white text-[10px]">${escapeHtml(p.label)}</span>
+                              ${h.photos.length > 1 ? `<button type="button" data-owner-del-photo="${h.id}::${p.id}" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#1C1A17]/80 text-white text-xs flex items-center justify-center hover:bg-[#B55635]">&times;</button>` : ''}
+                            </div>`;
+                          }).join('')}
+                        </div>
+                      </div>
+                    </section>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        document.getElementById('go-register-hostel-btn').addEventListener('click', function () {
+          state.activeTab = 'register';
+          renderNavigation();
+          loadAndRenderActiveTab();
+        });
+
+        container.querySelectorAll('[data-step]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            const parts = this.getAttribute('data-step').split(':');
+            const id = parts[0], field = parts[1], delta = Number(parts[2]);
+            const h = state.ownerHostels.find(function (x) { return x.id === id; });
+            if (!h) return;
+            const body = field === 'beds'
+              ? { availableBeds: Math.max(0, h.availableBeds + delta) }
+              : { availableRooms: Math.max(0, h.availableRooms + delta) };
+            await api('/api/owner/hostels/' + encodeURIComponent(id), { method: 'PATCH', body });
+            await loadAndRenderActiveTab();
+            showToast('Updated live ' + field + ' count.');
+          });
+        });
+
+        container.querySelectorAll('[data-toggle-status]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            const id = this.getAttribute('data-toggle-status');
+            const h = state.ownerHostels.find(function (x) { return x.id === id; });
+            if (!h) return;
+            await api('/api/owner/hostels/' + encodeURIComponent(id), { method: 'PATCH', body: { acceptingBookings: !h.acceptingBookings } });
+            await loadAndRenderActiveTab();
+          });
+        });
+
+        container.querySelectorAll('[data-toggle-fac]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            const parts = this.getAttribute('data-toggle-fac').split('::');
+            const id = parts[0], fac = parts[1];
+            const h = state.ownerHostels.find(function (x) { return x.id === id; });
+            if (!h) return;
+            const next = h.facilities.slice();
+            const idx = next.indexOf(fac);
+            if (idx === -1) next.push(fac); else next.splice(idx, 1);
+            await api('/api/owner/hostels/' + encodeURIComponent(id), { method: 'PATCH', body: { facilities: next } });
+            await loadAndRenderActiveTab();
+          });
+        });
+
+        container.querySelectorAll('[data-owner-upload]').forEach(function (input) {
+          input.addEventListener('change', function () {
+            const parts = this.getAttribute('data-owner-upload').split('::');
+            const id = parts[0], category = parts[1];
+            readUploadedImages(this.files, category, async function (items) {
+              try {
+                await api('/api/owner/hostels/' + encodeURIComponent(id) + '/photos', { method: 'POST', body: items });
+                await loadAndRenderActiveTab();
+                showToast('Uploaded ' + items.length + ' photo(s) to server.');
+              } catch (err) { showToast(err.message, 'warn'); }
+            });
+          });
+        });
+
+        container.querySelectorAll('[data-owner-del-photo]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            const parts = this.getAttribute('data-owner-del-photo').split('::');
+            await api('/api/owner/hostels/' + encodeURIComponent(parts[0]) + '/photos/' + parts[1], { method: 'DELETE' });
+            await loadAndRenderActiveTab();
+            showToast('Photo deleted.');
+          });
+        });
+      }
+
+      // ---------------------------------------------------------
+      // REGISTER NEW HOSTEL (₹3,999)
+      // ---------------------------------------------------------
+      function renderOwnerRegisterHostel(container) {
+        container.innerHTML = `
+          <div class="fade-in max-w-3xl space-y-6">
+            <div>
+              <h1 class="font-editorial text-2xl sm:text-3xl text-[#1C1A17]">Register a Hostel or PG</h1>
+              <p class="text-sm text-[#5D574F] mt-1">One-time registration fee of <strong class="text-[#1C1A17]">₹3,999</strong>. Private name and exact address are stored securely and hidden from students.</p>
+            </div>
+            <form id="register-hostel-form" class="surface-card p-6 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input id="rh-private-name" required class="input-field" placeholder="Actual Hostel / PG Name (Hidden)" />
+                <input id="rh-phone" required class="input-field" placeholder="Owner Contact Phone (Hidden)" />
+              </div>
+              <input id="rh-address" required class="input-field" placeholder="Exact Street Address (Hidden from students)" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input id="rh-locality" required class="input-field" placeholder="General Locality (Public, e.g. Viman Nagar)" />
+                <input id="rh-campus" required class="input-field" placeholder="Distance to Nearest College (Public)" />
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <select id="rh-gender" class="input-field"><option>Boys</option><option>Girls</option><option>Co-ed</option></select>
+                <input id="rh-rent" type="number" required min="2000" class="input-field" value="9000" placeholder="Rent ₹" />
+                <input id="rh-rooms" type="number" required min="1" class="input-field" value="3" placeholder="Rooms" />
+                <input id="rh-beds" type="number" required min="1" class="input-field" value="6" placeholder="Beds" />
+              </div>
+              <div id="rh-facilities-grid" class="flex flex-wrap gap-2">
+                ${ALL_FACILITIES.map(function (fac, i) {
+                  return `<label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E6E0D6] text-xs cursor-pointer"><input type="checkbox" value="${escapeHtml(fac)}" ${i < 4 ? 'checked' : ''} class="accent-[#1E4A3B]" /><span>${escapeHtml(fac)}</span></label>`;
+                }).join('')}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="p-4 rounded-xl border border-dashed border-[#CFC6B8] bg-[#FAF8F5] text-center cursor-pointer text-xs font-medium">+ Upload Hostel / Room Photos<input id="rh-upload-room" type="file" accept="image/*" multiple class="hidden" /></label>
+                <label class="p-4 rounded-xl border border-dashed border-[#CFC6B8] bg-[#FAF8F5] text-center cursor-pointer text-xs font-medium">+ Upload Bed Photos<input id="rh-upload-bed" type="file" accept="image/*" multiple class="hidden" /></label>
+              </div>
+              <div id="rh-photo-preview" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+              <div class="rounded-xl bg-[#F3EFE8] border border-[#E6E0D6] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div><div class="text-xs text-[#5D574F]">One-time Registration Fee</div><div class="text-2xl font-semibold tabular-nums">₹3,999</div></div>
+                <div class="flex items-center gap-3">
+                  <select id="rh-pay-method" class="input-field sm:w-40"><option value="UPI">UPI</option><option value="Card">Card</option><option value="NetBanking">NetBanking</option></select>
+                  <button type="submit" class="btn-primary px-5 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap">Pay ₹3,999 &amp; Register</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        `;
+
+        function drawPending() {
+          const grid = document.getElementById('rh-photo-preview');
+          grid.innerHTML = state.pendingHostelPhotos.map(function (p, i) {
+            return `<div class="relative rounded-lg overflow-hidden border border-[#E6E0D6] aspect-[4/3]"><img src="${p.dataUri}" class="w-full h-full object-cover" /><span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#1C1A17]/75 text-white text-[10px]">${escapeHtml(p.label)}</span></div>`;
+          }).join('');
+        }
+        drawPending();
+
+        document.getElementById('rh-upload-room').addEventListener('change', function () {
+          readUploadedImages(this.files, 'Hostel Room', function (items) { items.forEach(function (x) { state.pendingHostelPhotos.push(x); }); drawPending(); });
+        });
+        document.getElementById('rh-upload-bed').addEventListener('change', function () {
+          readUploadedImages(this.files, 'Bed Setup', function (items) { items.forEach(function (x) { state.pendingHostelPhotos.push(x); }); drawPending(); });
+        });
+
+        document.getElementById('register-hostel-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const facs = [];
+          document.querySelectorAll('#rh-facilities-grid input:checked').forEach(function (cb) { facs.push(cb.value); });
+          try {
+            const res = await api('/api/owner/hostels', {
+              method: 'POST',
+              body: {
+                privateName: document.getElementById('rh-private-name').value.trim(),
+                ownerPhone: document.getElementById('rh-phone').value.trim(),
+                exactAddress: document.getElementById('rh-address').value.trim(),
+                locality: document.getElementById('rh-locality').value.trim(),
+                nearCampus: document.getElementById('rh-campus').value.trim(),
+                gender: document.getElementById('rh-gender').value,
+                monthlyRent: Number(document.getElementById('rh-rent').value),
+                availableRooms: Number(document.getElementById('rh-rooms').value),
+                availableBeds: Number(document.getElementById('rh-beds').value),
+                facilities: facs,
+                payMethod: document.getElementById('rh-pay-method').value,
+                photos: state.pendingHostelPhotos
+              }
+            });
+            state.pendingHostelPhotos = [];
+            state.activeTab = 'properties';
+            renderNavigation();
+            await loadAndRenderActiveTab();
+            showToast('₹3,999 paid (' + res.transactionId + '). Hostel #' + res.hostel.id + ' registered.');
+          } catch (err) { showToast(err.message, 'warn'); }
+        });
+      }
+
+      // ---------------------------------------------------------
+      // PRIVATE ADMIN GATE & CONSOLE
+      // ---------------------------------------------------------
+      function openAdminGate() {
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex items-start justify-between">
+              <div><span class="text-xs uppercase tracking-wider text-[#B55635] font-semibold">Restricted Access</span><h3 class="font-editorial text-xl text-[#1C1A17] mt-0.5">Platform Owner Console</h3></div>
+              <button type="button" id="close-admin-gate" class="text-[#8A8277] text-2xl leading-none">&times;</button>
+            </div>
+            <form id="admin-gate-form" class="space-y-3">
+              <input id="admin-passcode-input" type="password" required class="input-field" placeholder="Enter private admin passcode" />
+              <p id="admin-gate-error" class="hidden text-xs text-[#B55635]"></p>
+              <div class="flex justify-end gap-2">
+                <button type="button" id="cancel-admin-gate" class="btn-secondary px-4 py-2 rounded-lg text-sm">Cancel</button>
+                <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">Verify &amp; Unlock</button>
+              </div>
+            </form>
+          </div>
+        `);
+        document.getElementById('close-admin-gate').addEventListener('click', closeModal);
+        document.getElementById('cancel-admin-gate').addEventListener('click', closeModal);
+        document.getElementById('admin-gate-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const errEl = document.getElementById('admin-gate-error');
+          errEl.classList.add('hidden');
+          try {
+            const res = await api('/api/admin/login', { method: 'POST', body: { passcode: document.getElementById('admin-passcode-input').value } });
+            state.adminToken = res.token;
+            state.adminData = await api('/api/admin/overview', { useAdminToken: true });
+            closeModal();
+            document.getElementById('auth-view').classList.add('hidden');
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('admin-shell').classList.remove('hidden');
+            renderAdminDashboard();
+          } catch (err) {
+            errEl.textContent = err.message;
+            errEl.classList.remove('hidden');
+          }
+        });
+      }
+
+      document.getElementById('open-admin-gate-entry').addEventListener('click', openAdminGate);
+      document.getElementById('open-admin-gate-app').addEventListener('click', openAdminGate);
+      document.getElementById('exit-admin-btn').addEventListener('click', function () {
+        state.adminToken = null;
+        document.getElementById('admin-shell').classList.add('hidden');
+        if (state.currentUser) document.getElementById('app-shell').classList.remove('hidden');
+        else document.getElementById('auth-view').classList.remove('hidden');
+      });
+
+      function renderAdminDashboard() {
+        const d = state.adminData;
+        const s = d.summary;
+        const shownTxns = d.transactions.filter(function (t) {
+          if (state.adminFilter === 'hostel') return t.category === 'Hostel Registration';
+          if (state.adminFilter === 'flat') return t.category.indexOf('Flat Listing') === 0;
+          return true;
+        });
+
+        document.getElementById('admin-content').innerHTML = `
+          <div class="fade-in space-y-7">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="surface-card p-5"><div class="text-xs text-[#8A8277]">Total Revenue</div><div class="text-2xl font-semibold text-[#1E4A3B] tabular-nums mt-1">${formatINR(s.totalRevenue)}</div><div class="text-[11px] text-[#5D574F] mt-1">${s.transactionCount} settled payments</div></div>
+              <div class="surface-card p-5"><div class="text-xs text-[#8A8277]">Hostels Registered</div><div class="text-2xl font-semibold tabular-nums mt-1">${s.hostelCount}</div><div class="text-[11px] text-[#5D574F] mt-1 tabular-nums">${formatINR(s.hostelRevenue)} @ ₹3,999</div></div>
+              <div class="surface-card p-5"><div class="text-xs text-[#8A8277]">Flats Listed</div><div class="text-2xl font-semibold tabular-nums mt-1">${s.flatCount}</div><div class="text-[11px] text-[#5D574F] mt-1 tabular-nums">${formatINR(s.flatRevenue)} @ ₹999</div></div>
+              <div class="surface-card p-5"><div class="text-xs text-[#8A8277]">Student Inquiries</div><div class="text-2xl font-semibold tabular-nums mt-1">${s.bookingRequests}</div><div class="text-[11px] text-[#5D574F] mt-1">Stored in database</div></div>
+            </div>
+
+            <section class="surface-card overflow-hidden">
+              <div class="px-5 py-4 border-b border-[#E6E0D6]"><h2 class="font-editorial text-xl">Registered Hostels (Unmasked Registry)</h2></div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm">
+                  <thead class="bg-[#FAF8F5] text-[#5D574F] border-b border-[#E6E0D6]">
+                    <tr><th class="px-4 py-3">Code</th><th class="px-4 py-3">Real Name &amp; Exact Address</th><th class="px-4 py-3">Owner Phone</th><th class="px-4 py-3">Inventory</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#E6E0D6]">
+                    ${d.hostels.map(function (h) {
+                      return `<tr><td class="px-4 py-3 font-mono text-xs text-[#1E4A3B] font-semibold">#${escapeHtml(h.id)}</td><td class="px-4 py-3"><div class="font-medium">${escapeHtml(h.privateName)}</div><div class="text-xs text-[#5D574F]">${escapeHtml(h.exactAddress)}</div></td><td class="px-4 py-3 text-xs tabular-nums">${escapeHtml(h.ownerPhone)}</td><td class="px-4 py-3 text-xs tabular-nums">${h.availableBeds} beds · ${h.availableRooms} rooms</td></tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="surface-card overflow-hidden">
+              <div class="px-5 py-4 border-b border-[#E6E0D6] flex items-center justify-between gap-3">
+                <h2 class="font-editorial text-xl">Finance &amp; Revenue Ledger</h2>
+                <div class="flex items-center gap-2">
+                  <select id="admin-txn-filter" class="input-field text-xs py-1.5 w-44">
+                    <option value="all" ${state.adminFilter === 'all' ? 'selected' : ''}>All Transactions</option>
+                    <option value="hostel" ${state.adminFilter === 'hostel' ? 'selected' : ''}>Hostel Fees (₹3,999)</option>
+                    <option value="flat" ${state.adminFilter === 'flat' ? 'selected' : ''}>Flat Fees (₹999)</option>
+                  </select>
+                  <button type="button" id="export-csv-btn" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium">Export CSV</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm">
+                  <thead class="bg-[#FAF8F5] text-[#5D574F] border-b border-[#E6E0D6]">
+                    <tr><th class="px-4 py-3">Txn ID</th><th class="px-4 py-3">Date</th><th class="px-4 py-3">Payer</th><th class="px-4 py-3">Category</th><th class="px-4 py-3">Ref</th><th class="px-4 py-3 text-right">Amount</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#E6E0D6]">
+                    ${shownTxns.map(function (t) {
+                      return `<tr><td class="px-4 py-3 font-mono text-xs">${escapeHtml(t.id)}</td><td class="px-4 py-3 text-xs tabular-nums">${escapeHtml(t.date)}</td><td class="px-4 py-3 font-medium">${escapeHtml(t.payer)}</td><td class="px-4 py-3 text-xs">${escapeHtml(t.category)}</td><td class="px-4 py-3 font-mono text-xs">${escapeHtml(t.ref)}</td><td class="px-4 py-3 text-right font-semibold text-[#1E4A3B] tabular-nums">${formatINR(t.amount)}</td></tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        `;
+
+        document.getElementById('admin-txn-filter').addEventListener('change', function () {
+          state.adminFilter = this.value;
+          renderAdminDashboard();
+        });
+        document.getElementById('export-csv-btn').addEventListener('click', async function () {
+          const res = await fetch('/api/admin/transactions.csv', { headers: { Authorization: 'Bearer ' + state.adminToken } });
+          const text = await res.text();
+          const blob = new Blob([text], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'campus-nest-finance-ledger.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        });
+      }
+
+      // Restore session if present
+      syncAuthUI();
+      try {
+        const saved = localStorage.getItem('cn_token');
+        if (saved) {
+          state.token = saved;
+          api('/api/auth/me').then(function (res) {
+            state.currentUser = res.user;
+            state.activeTab = res.user.role === 'student' ? 'hostels' : 'properties';
+            enterAppShell();
+          }).catch(function () {
+            state.token = null;
+            localStorage.removeItem('cn_token');
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
